@@ -92,7 +92,7 @@
 \frametitle{How it works}
 \framesubtitle{Kernel Normalization}
 To prevent the image from getting brighter or darker, we normalize the kernel
-so that all weights add up to exactly 1.
+so that all weights add up to 1.
 \[
 K = \frac{1}{16} \begin{bmatrix}
     1 & 2 & 1 \\
@@ -192,7 +192,7 @@ I'(x, y) = \sum_{i=-r}^{r} \sum_{j=-r}^{r} I(x+i, y+j) \cdot K(i, j)
         \item SIMD vectorization (processing all 4 channels in parallel).
         \item For small kernels, weights can be preloaded into dedicated registers.
         \item Scanlines can be split into zones so border clamping is avoided in the main loop.
-        \item And it's cooler ;)
+        \item It's cooler ;)
     \end{itemize}
 \end{frame}
 
