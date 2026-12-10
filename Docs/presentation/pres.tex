@@ -2,6 +2,7 @@
 \usepackage{graphicx}
 \usepackage{ragged2e}
 \usepackage{amsmath}
+\usepackage{booktabs}
 \usepackage[table]{xcolor}
 
 
@@ -35,18 +36,13 @@
 \begin{frame}
 \frametitle{How it works}
 \framesubtitle{Convolution}
-\end{frame}
-
-
-\begin{frame}
-\frametitle{How it works}
-\framesubtitle{Convolution}
 \begin{columns}
     %left column with text
     \column{0.5\textwidth}
     \justifying
-    When it comes to blurring the image we use a so-called convolution layer.\\ \vspace{20px}
-    In simple words it takes a fragment of the image and blurrs center pixel based on the surrounding ones.
+    To blur an image, we slide a small window (convolution filter) over every pixel.\\ \vspace{12px}
+    For each position, every neighbor in the window is multiplied by its matching weight and summed to produce the new center pixel.\\ \vspace{12px}
+    At image edges, out-of-bounds pixels are handled via clamping or padding.
     %right column with pictures
     \column{0.5\textwidth}
     \begin{figure}
@@ -110,6 +106,25 @@ K= \frac{1}{16} \begin{bmatrix}
     0.0625 & 0.125 & 0.0625
     \end{bmatrix}
 $$
+Each output pixel is then computed as the weighted sum of its neighbors:
+\[
+I'(x, y) = \sum_{i=-r}^{r} \sum_{j=-r}^{r} I(x+i, y+j) \cdot K(i, j)
+\]
+\end{frame}
+
+\begin{frame}
+    \frametitle{Implementation}
+    \framesubtitle{Technology Stack \& Application Overview}
+    \begin{itemize}
+        \item \textbf{Frontend \& Host:} Desktop application written in \textbf{C\#} with a \textbf{WPF} user interface.
+        \item \textbf{Dual Implementation:} Gaussian blur implemented in both \textbf{C\#} and \textbf{x86-64 Assembly} for direct comparison.
+        \item \textbf{Benchmarking:} Measures execution time of the blur operation to compare C\# vs.\ Assembly performance.
+        \item \textbf{Configurable Parameters:}
+        \begin{itemize}
+            \item Number of threads
+            \item Kernel size
+        \end{itemize}
+    \end{itemize}
 \end{frame}
 
 \begin{frame}
@@ -121,6 +136,28 @@ $$
     \[G(x) = e^{-\frac{x^2}{2\sigma^2}}\]
 
 \end{frame}
+
+\begin{frame}
+    \frametitle{Implementation}
+    \framesubtitle{Why 2-pass separable convolution matters}
+    Splitting a 2D Gaussian convolution into two 1D passes reduces the cost per pixel from $O(K^2)$ to $O(2K)$ operations:
+    \begin{table}
+        \centering
+        \small
+        \begin{tabular}{lccc}
+            \toprule
+            \textbf{Kernel size} & \textbf{2D ops/pixel} & \textbf{2-Pass ops/pixel} & \textbf{Speedup} \\
+            ($K \times K$) & ($K^2$) & ($2K$) & \textbf{factor} \\
+            \midrule
+            $3 \times 3$ & 9 & 6 & \textbf{1.5$\times$} \\
+            $9 \times 9$ & 81 & 18 & \textbf{4.5$\times$} \\
+            $15 \times 15$ & 225 & 30 & \textbf{7.5$\times$} \\
+            $31 \times 31$ ($\sigma \approx 5$) & 961 & 62 & \textbf{15.5$\times$} \\
+            \bottomrule
+        \end{tabular}
+    \end{table}
+\end{frame}
+
 \begin{frame}
     \frametitle{Implementation}
     \framesubtitle{Two-pass seperate convolution}
